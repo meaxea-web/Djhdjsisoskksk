@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>BEER MARKET</title>
+<!-- ФАВИКОН -->
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+<link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="assets/favicon.ico">
+<meta name="msapplication-TileColor" content="#fdd923">
+<meta name="theme-color" content="#fdd923">
+<style>
+@font-face {
+  font-family: 'SiteFont';
+  src: url('assets/fonts/regular.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CitadelScript';
+  src: url('assets/fonts/GwBantleyRegularTrial-j9dzv.ttf') format('opentype');
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --yellow: #fdd923;
+  --black: #000;
+  --red: #D32F2F;
+  --radius: 32px;
+  --transition: 0.3s ease;
+}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  font-family: 'SiteFont', sans-serif;
+  background: var(--yellow);
+  color: var(--black);
+  font-weight: 700;
+  overflow-x: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --- ЛОАДЕР: ИСПРАВЛЕННЫЙ --- */
+#loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--yellow);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  height: 100dvh;
+  width: 100dvw;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+.loader-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+@media (min-width: 769px) {
+  #loader .loader-video {
+    max-width: 600px;
+    max-height: 1000px;
+    object-fit: contain;
+  }
+}
+@media (max-width: 768px) {
+  #loader .loader-video {
+    max-width: 95%;
+    max-height: 450px;
+    object-fit: contain;
+  }
+}
+@media (max-width: 480px) {
+  #loader .loader-video {
+    max-width: 90%;
+    max-height: 400px;
+    object-fit: contain;
+  }
+}
+@media (max-width: 360px) {
+  #loader .loader-video {
+    max-width: 98%;
+    max-height: 350px;
+    object-fit: contain;
+  }
+}
+#loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* КОНТЕНТ - ВИДЕН СРАЗУ ПОД ЛОАДЕРОМ */
+.content { 
+  opacity: 1;
+  display: block;
+}
+
+/* --- ШАПКА --- */
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: var(--yellow);
+  padding: 1rem 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1000;
+  border-bottom: 2px solid var(--black);
+}
+.logo {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  z-index: 1001;
+}
+.logo:hover { transform: scale(1.05); }
+.logo img { height: 90px; width: auto; }
+
+/* --- КНОПКА БУРГЕРА --- */
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  z-index: 1001;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+}
+.mobile-menu-btn span {
+  display: block;
+  width: 24px;
+  height: 3px;
+  background: var(--black);
+  margin: 2px 0;
+  transition: var(--transition);
+  transform-origin: center;
+}
+
+/* --- САЙДБАР МЕНЮ (БУРГЕР) --- */
+#mobile-sidebar {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 50%;
+  max-width: 300px;
+  height: 100%;
+  background: var(--yellow);
+  z-index: 998;
+  transition: right 0.4s ease, box-shadow 0.4s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 1.5rem 1.2rem;
+  box-sizing: border-box;
+  box-shadow: 0 0 0 rgba(0,0,0,0.5);
+}
+#mobile-sidebar.active {
+  right: 0;
+  box-shadow: -10px 0 30px rgba(0,0,0,0.3);
+}
+
+/* ЛОГОТИП В БУРГЕР МЕНЮ */
+.sidebar-logo {
+  text-align: center;
+  padding: 80px 0 25px;
+  margin-bottom: 1rem;
+  width: 100%;
+}
+.sidebar-logo img {
+  height: 50px;
+  width: auto;
+}
+.sidebar-logo-text {
+  font-family: 'CitadelScript', cursive;
+  font-size: 3.1rem;
+  color: var(--black);
+  font-weight: 400;
+}
+
+.sidebar-links {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  flex-grow: 1;
+  justify-content: flex-start;
+  align-items: center;
+  padding-top: 1rem;
+  width: 100%;
+}
+.sidebar-links a {
+  color: var(--black);
+  text-decoration: none;
+  font-size: 1.4rem;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  transition: color 0.2s ease;
+  border-bottom: 2px solid transparent;
+  width: auto;
+  display: inline-block;
+}
+.sidebar-links a:hover {
+  color: #555;
+  border-bottom-color: var(--black);
+}
+.sidebar-footer {
+  text-align: center;
+  margin-top: auto;
+  padding-top: 2rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--black);
+}
+.sidebar-footer-address {
+  margin-bottom: 1rem;
+}
+.sidebar-footer-contacts {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+}
+.sidebar-footer-contacts a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--black);
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+.sidebar-footer-contacts a:hover {
+  transform: scale(1.1);
+  background: var(--yellow);
+  border: 2px solid var(--black);
+}
+.sidebar-footer-contacts a svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--yellow);
+  transition: fill 0.3s ease;
+}
+.sidebar-footer-contacts a:hover svg {
+  fill: var(--black);
+}
+
+/* --- ЗАТЕМНЕНИЕ ФОНА ПРИ ОТКРЫТОМ МЕНЮ --- */
+body.menu-open::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 997;
+  pointer-events: none;
+}
+
+nav {
+  display: flex;
+  gap: 2.5rem;
+  flex: 1;
+  justify-content: center;
+}
+nav a {
+  color: var(--black);
+  text-decoration: none;
+  font-size: 1.1rem;
+  position: relative;
+  padding-bottom: 6px;
+}
+nav a::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: var(--black);
+  transition: var(--transition);
+}
+nav a.active::after, nav a:hover::after { width: 100%; }
+
+.hero {
+  padding: 140px 5% 80px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.hero-slider {
+  flex: 1;
+  width: 100%;
+  max-width: 600px;
+  border-radius: 40px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  position: relative;
+}
+.slides { display: flex; transition: transform 0.5s ease; }
+.slide { min-width: 100%; }
+.slide img { width: 100%; height: auto; display: block; }
+.slider-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: -45px;
+  position: relative;
+  z-index: 10;
+}
+.slider-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #eee;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.slider-indicator.active {
+  width: 12px;
+  height: 12px;
+  background: var(--black);
+}
+.hero-text h1 {
+  font-size: 5.5rem;
+  line-height: 0.9;
+  margin-bottom: 1rem;
+  margin-left: -5px;
+}
+.hero-text p { font-size: 1.5rem; line-height: 1.4; margin-bottom: 2rem; }
+
+/* Hero Features */
+.hero-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.hero-feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 1rem 1.2rem;
+  background: transparent;
+  border: 3px solid var(--black);
+  border-radius: 18px;
+  transition: all 0.3s ease;
+}
+.hero-feature:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+  background: var(--black);
+}
+.hero-feature:hover .hero-feature-text {
+  color: var(--yellow);
+}
+.hero-feature:hover .hero-feature-icon {
+  background: var(--yellow);
+}
+.hero-feature:hover .hero-feature-icon svg {
+  fill: var(--black);
+}
+.hero-feature-icon {
+  width: 44px;
+  height: 44px;
+  background: var(--black);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+}
+.hero-feature-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--yellow);
+  transition: fill 0.3s ease;
+}
+.hero-feature-text {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--black);
+  transition: color 0.3s ease;
+}
+
+.menu-section {
+  padding: 80px 5%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.menu-section h2 {
+  font-size: 3.5rem;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.menu-tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+  overflow-x: auto;
+  padding: 0 5% 0.5rem;
+  scrollbar-width: none;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+.menu-tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 0.7rem 1.5rem;
+  background: transparent;
+  border: 3px solid var(--black);
+  border-radius: 50px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 1rem;
+  flex-shrink: 0;
+  position: relative;
+}
+.tab::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  width: 0;
+  height: 3px;
+  background: var(--black);
+  transition: var(--transition);
+  transform: translateX(-50%);
+}
+.tab.active::after { width: 80%; }
+.tab.active { background: var(--black); color: var(--yellow); }
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+.menu-item {
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.5s ease;
+  overflow: visible;
+  border: 3px solid var(--black);
+  border-radius: 18px;
+  padding: 1rem;
+  background: white;
+  justify-content: space-between;
+}
+.menu-item.visible { opacity: 1; transform: translateY(0); }
+.item-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #eee;
+  border-radius: 18px;
+  margin-bottom: 0.8rem;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  border: 3px solid white;
+}
+.item-title {
+  font-size: 1.2rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  max-height: 5.76rem;
+  min-height: 4.32rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  margin-bottom: 0.8rem;
+}
+.item-info {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+.item-weight {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  min-height: 1.2rem;
+}
+.item-price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: right;
+  min-height: 1.2rem;
+}
+.add-btn {
+  width: 100%;
+  padding: 0.7rem;
+  background: var(--black);
+  color: var(--yellow);
+  border: none;
+  border-radius: 50px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: auto;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.add-btn:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.add-btn:active {
+  transform: scale(0.98);
+}
+
+#floating-cart-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  background: var(--black);
+  border-radius: 50%;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  cursor: pointer;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+#floating-cart-btn.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+  visibility: hidden;
+}
+#floating-cart-btn img { width: 30px; height: 30px; filter: brightness(0) invert(1); }
+#floating-cart-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+/* --- КОРЗИНА ПЕРЕРАБОТАННАЯ --- */
+#cart {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 380px;
+  max-width: calc(100vw - 40px);
+  background: white;
+  border: 3px solid var(--black);
+  border-radius: 24px;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+  z-index: 998;
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(20px) scale(0.95);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+#cart.open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 1.5rem;
+  background: var(--black);
+  color: var(--yellow);
+}
+.cart-header h3 {
+  font-size: 1.3rem;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cart-header h3::before {
+  content: '🛒';
+  font-size: 1.2rem;
+}
+.close-cart {
+  width: 32px;
+  height: 32px;
+  background: var(--yellow);
+  color: var(--black);
+  border: none;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+  line-height: 1;
+}
+.close-cart:hover {
+  transform: scale(1.1) rotate(90deg);
+}
+
+#cart-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.2rem;
+  max-height: 300px;
+}
+
+.cart-empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #888;
+  font-size: 1rem;
+}
+.cart-empty::before {
+  content: '🍺';
+  display: block;
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #eee;
+  gap: 8px;
+}
+.cart-item:last-child {
+  border-bottom: none;
+}
+.cart-item-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+  min-width: 0;
+}
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #f5f5f5;
+  border-radius: 16px;
+  padding: 3px 5px;
+  flex-shrink: 0;
+}
+.qty-controls button {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: var(--yellow);
+  color: var(--black);
+  border-radius: 50%;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+.qty-controls button:hover {
+  transform: scale(1.1);
+}
+.qty-controls span {
+  min-width: 16px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.cart-item-price {
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-width: 55px;
+  text-align: right;
+  color: var(--black);
+  flex-shrink: 0;
+}
+.remove-item {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: #ffebee;
+  color: var(--red);
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+.remove-item:hover {
+  background: var(--red);
+  color: white;
+  transform: scale(1.1);
+}
+
+.cart-footer {
+  padding: 1rem 1.5rem 1.2rem;
+  background: #f9f9f9;
+  border-top: 2px solid #eee;
+}
+#total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--black);
+}
+#total::before {
+  content: 'Итого:';
+}
+#checkout-btn {
+  width: 100%;
+  padding: 1rem;
+  background: var(--black);
+  color: var(--yellow);
+  border: none;
+  border-radius: 50px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#checkout-btn::after {
+  content: '→';
+  font-size: 1.2rem;
+}
+#checkout-btn:hover {
+  background: var(--yellow);
+  color: var(--black);
+  box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+
+/* --- РАЗДЕЛ "О НАС" ПЕРЕРАБОТАННЫЙ --- */
+.about-section {
+  padding: 100px 5%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.about-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.about-image {
+  position: relative;
+}
+.about-image {
+  opacity: 1;
+}
+.about-image-main {
+  width: 100%;
+  border-radius: 30px;
+  border: 4px solid var(--black);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+}
+
+.about-text-block {
+  text-align: left;
+}
+.about-section h2 {
+  font-size: 3.5rem;
+  margin-bottom: 0.5rem;
+  text-align: left;
+  position: relative;
+  display: inline-block;
+}
+.about-subtitle {
+  font-size: 1.2rem;
+  color: #333;
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.about-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+.about-feature {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 1.1rem 1.3rem;
+  background: transparent;
+  border: 4px solid var(--black);
+  border-radius: 20px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.about-feature:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 12px 35px rgba(0,0,0,0.18);
+  background: var(--black);
+}
+.about-feature:hover .about-feature-text {
+  color: var(--yellow);
+}
+.about-feature:hover .about-feature-icon {
+  background: var(--yellow);
+}
+.about-feature:hover .about-feature-icon svg {
+  fill: var(--black);
+}
+.about-feature-icon {
+  width: 50px;
+  height: 50px;
+  background: var(--black);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+}
+.about-feature-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: var(--yellow);
+  transition: fill 0.3s ease;
+}
+.about-feature-text {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--black);
+  transition: color 0.3s ease;
+}
+
+/* --- РАЗДЕЛ "СВЯЗАТЬСЯ" ПЕРЕРАБОТАННЫЙ --- */
+.contacts-section {
+  padding: 100px 5%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.contacts-section h2 {
+  font-size: 3.5rem;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+.contacts-subtitle {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #333;
+  margin-bottom: 3rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.contacts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  max-width: 1000px;
+  margin: 0 auto 3rem;
+}
+
+.contact-card {
+  background: transparent;
+  border: 4px solid var(--black);
+  border-radius: 24px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.contact-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+  background: var(--black);
+}
+.contact-card:hover .contact-label,
+.contact-card:hover .contact-value,
+.contact-card:hover .contact-note {
+  color: var(--yellow);
+}
+.contact-card:hover .contact-icon-wrap {
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+.contact-card:hover .contact-icon-wrap svg {
+  stroke: var(--black);
+}
+
+.contact-icon-wrap {
+  width: 70px;
+  height: 70px;
+  background: var(--black);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.2rem;
+  border: 3px solid var(--black);
+  transition: all 0.3s ease;
+}
+.contact-icon-wrap svg {
+  width: 32px;
+  height: 32px;
+  stroke: var(--yellow);
+  transition: stroke 0.3s ease;
+}
+.contact-label {
+  font-size: 0.85rem;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.5rem;
+  transition: color 0.3s ease;
+}
+.contact-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--black);
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+  transition: color 0.3s ease;
+}
+.contact-note {
+  font-size: 0.9rem;
+  color: #444;
+  line-height: 1.4;
+  transition: color 0.3s ease;
+}
+
+.contacts-socials {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.social-btn {
+  width: 50px;
+  height: 50px;
+  background: var(--black);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-decoration: none;
+  border: 3px solid var(--black);
+}
+.social-btn:hover {
+  transform: scale(1.15) rotate(5deg);
+  background: var(--yellow);
+  border-color: var(--black);
+}
+.social-btn:hover svg {
+  fill: var(--black);
+}
+.social-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: var(--yellow);
+  transition: fill 0.3s ease;
+}
+
+/* --- ФУТЕР ИЗОБРАЖЕНИЕ --- */
+.footer-image {
+  width: 100%;
+  margin: 80px 0 40px;
+  text-align: center;
+  padding: 0 5%;
+}
+.footer-image img {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  border-radius: 20px;
+  object-fit: contain;
+}
+
+
+
+
+
+/* --- МОБИЛЬНАЯ АДАПТАЦИЯ --- */
+
+/* Планшеты и малые десктопы */
+@media (max-width: 1200px) {
+  .hero {
+    gap: 2rem;
+  }
+  .hero-text h1 {
+    font-size: 4.5rem;
+  }
+  .about-wrapper {
+    gap: 2rem;
+  }
+}
+
+/* Планшеты */
+@media (max-width: 968px) {
+  #loader {
+    background: var(--yellow);
+  }
+  #loader .loader-video {
+    max-width: 100%;
+    max-height: 100%;
+  }
+  header {
+    padding: 0.8rem 4%;
+  }
+  .logo img {
+    height: 48px;
+  }
+  .mobile-menu-btn {
+    display: flex;
+  }
+  nav { display: none; }
+
+  .hero {
+    flex-direction: column;
+    padding: 100px 4% 40px;
+    text-align: center;
+    gap: 1.5rem;
+  }
+  .hero-text h1 {
+    font-size: 4rem;
+    line-height: 0.95;
+    margin-bottom: 1rem;
+    margin-left: 0;
+  }
+  .hero-text p {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .hero-slider {
+    max-width: 100%;
+    border-radius: 28px;
+  }
+  .menu-section {
+    padding: 50px 3% 30px;
+  }
+  .menu-section h2 {
+    font-size: 2.2rem;
+    margin-bottom: 1.2rem;
+  }
+  .menu-tabs {
+    gap: 0.5rem;
+    padding: 0 3% 0.6rem;
+    justify-content: flex-start;
+  }
+  .tab {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.85rem;
+    border-width: 2px;
+  }
+  .menu-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+  }
+  .menu-item {
+    min-height: 320px;
+    padding: 0.8rem;
+    border-radius: 18px;
+    justify-content: space-between;
+  }
+  .item-img {
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+  }
+  .item-title {
+    font-size: 0.95rem;
+    line-height: 1.15;
+    max-height: 4.4rem;
+    min-height: 3.3rem;
+    -webkit-line-clamp: 4;
+    margin-bottom: 0.6rem;
+  }
+  .item-weight {
+    font-size: 0.75rem;
+  }
+  .item-price {
+    font-size: 1rem;
+  }
+  .add-btn {
+    padding: 0.55rem;
+    font-size: 0.85rem;
+    border-radius: 22px;
+    margin-top: auto;
+  }
+  
+  /* О НАС - планшеты */
+  .about-section {
+    padding: 70px 4%;
+  }
+  .about-wrapper {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .about-section h2 {
+    font-size: 2.2rem;
+    text-align: center;
+    margin-bottom: 0.3rem;
+  }
+  .about-subtitle {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+  }
+  .about-text-block {
+    text-align: center;
+  }
+  .about-content {
+    font-size: 1.1rem;
+  }
+  .about-features {
+    grid-template-columns: 1fr;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+  .about-feature {
+    padding: 1rem 1.1rem;
+  }
+  .about-feature::before {
+    width: 4px;
+  }
+  .about-feature-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 1.3rem;
+    border-radius: 12px;
+  }
+  .about-feature-text {
+    font-size: 0.95rem;
+  }
+  .about-badge {
+    bottom: -15px;
+    right: 10px;
+    font-size: 0.9rem;
+    padding: 0.8rem 1rem;
+  }
+  
+  /* СВЯЗАТЬСЯ - планшеты */
+  .contacts-section {
+    padding: 70px 4%;
+  }
+  .contacts-section h2 {
+    font-size: 2.2rem;
+    margin-bottom: 0.3rem;
+  }
+  .contacts-subtitle {
+    font-size: 1rem;
+    margin-bottom: 2rem;
+  }
+  .contacts-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    max-width: 400px;
+  }
+  .contact-card {
+    padding: 1.5rem 1.2rem;
+  }
+  .contact-icon-wrap {
+    width: 60px;
+    height: 60px;
+  }
+  .contact-icon-wrap svg {
+    width: 28px;
+    height: 28px;
+  }
+  .contact-value {
+    font-size: 1.1rem;
+  }
+  
+  /* КОРЗИНА - планшеты */
+  #cart {
+    width: 340px;
+    max-width: calc(100vw - 30px);
+    right: 15px;
+    bottom: 20px;
+    max-height: 65vh;
+  }
+  .cart-header {
+    padding: 1rem 1.2rem;
+  }
+  .cart-header h3 {
+    font-size: 1.15rem;
+  }
+  #cart-items {
+    padding: 0.8rem 1rem;
+    max-height: 220px;
+  }
+  .cart-item {
+    grid-template-columns: 1fr auto auto auto;
+    gap: 6px;
+    padding: 0.65rem 0;
+  }
+  .cart-item-name {
+    font-size: 0.85rem;
+    -webkit-line-clamp: 2;
+  }
+  .qty-controls {
+    gap: 3px;
+    padding: 3px 5px;
+  }
+  .qty-controls button {
+    width: 22px;
+    height: 22px;
+    font-size: 0.85rem;
+  }
+  .qty-controls span {
+    min-width: 14px;
+    font-size: 0.8rem;
+  }
+  .cart-item-price {
+    font-size: 0.85rem;
+    min-width: 52px;
+  }
+  .remove-item {
+    width: 22px;
+    height: 22px;
+    font-size: 0.95rem;
+  }
+  .cart-footer {
+    padding: 0.8rem 1.2rem 1rem;
+  }
+  #total {
+    font-size: 1.15rem;
+    margin-bottom: 0.8rem;
+  }
+  #checkout-btn {
+    padding: 0.85rem;
+    font-size: 1rem;
+  }
+  
+  .map-section {
+    padding: 50px 4% 30px;
+  }
+  .map-section h2 {
+    font-size: 2.2rem;
+    margin-bottom: 1.2rem;
+  }
+  .map-section iframe {
+    height: 300px;
+  }
+}
+
+/* Большие телефоны */
+@media (max-width: 768px) {
+  .hero-text h1 {
+    font-size: 3.2rem;
+  }
+  .hero-text p {
+    font-size: 0.95rem;
+  }
+  .hero-slider {
+    border-radius: 24px;
+  }
+  .hero-features {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-top: 1.2rem;
+  }
+  .hero-feature {
+    padding: 0.8rem 1rem;
+    gap: 10px;
+    border-radius: 14px;
+  }
+  .hero-feature:nth-child(5) {
+    grid-column: 1 / -1;
+    max-width: 48%;
+    margin: 0 auto;
+  }
+  .hero-feature-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .hero-feature-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .hero-feature-text {
+    font-size: 0.82rem;
+  }
+  .menu-section h2 {
+    font-size: 1.9rem;
+  }
+  .tab {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+  }
+  .menu-item {
+    min-height: 300px;
+    padding: 0.7rem;
+    border-radius: 16px;
+  }
+  .item-title {
+    font-size: 0.9rem;
+    line-height: 1.15;
+  }
+  .item-weight {
+    font-size: 0.7rem;
+  }
+  .item-price {
+    font-size: 0.95rem;
+  }
+  .add-btn {
+    padding: 0.5rem;
+    font-size: 0.8rem;
+    border-radius: 20px;
+  }
+  
+  .about-section h2 {
+    font-size: 1.9rem;
+  }
+  .about-content {
+    font-size: 1.05rem;
+  }
+  .about-feature {
+    padding: 0.9rem 1rem;
+    border-radius: 16px;
+  }
+  .about-feature-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 1.25rem;
+  }
+  .about-feature-text {
+    font-size: 0.9rem;
+  }
+  
+  .contacts-section h2 {
+    font-size: 1.9rem;
+  }
+  .contact-card {
+    padding: 1.3rem 1.1rem;
+    border-radius: 20px;
+  }
+  .contact-icon-wrap {
+    width: 56px;
+    height: 56px;
+  }
+  .contact-value {
+    font-size: 1.05rem;
+  }
+  
+  #cart {
+    width: 320px;
+    max-height: 60vh;
+  }
+  #cart-items {
+    max-height: 180px;
+  }
+  .cart-item-name {
+    font-size: 0.82rem;
+  }
+  .cart-item-price {
+    font-size: 0.82rem;
+    min-width: 50px;
+  }
+  
+  .map-section h2 {
+    font-size: 1.9rem;
+  }
+  .map-section iframe {
+    height: 250px;
+  }
+}
+
+/* Средние телефоны */
+@media (max-width: 480px) {
+  header {
+    padding: 0.7rem 3%;
+  }
+  .logo img {
+    height: 44px;
+  }
+  .hero {
+    padding: 90px 3% 35px;
+    gap: 1.2rem;
+  }
+  .hero-text h1 {
+    font-size: 2.6rem;
+  }
+.hero-text p {
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+  .hero-slider {
+    border-radius: 20px;
+  }
+  .hero-text {
+    padding: 0 0.5rem;
+  }
+  .hero-features {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .hero-feature {
+    padding: 0.7rem 0.8rem;
+    gap: 8px;
+    border-width: 2px;
+    border-radius: 12px;
+  }
+  .hero-feature:nth-child(5) {
+    grid-column: 1 / -1;
+    max-width: 50%;
+    margin: 0 auto;
+  }
+  .hero-feature-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .hero-feature-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .hero-feature-text {
+    font-size: 0.75rem;
+  }
+  .menu-section {
+    padding: 40px 3% 25px;
+  }
+  .menu-section h2 {
+    font-size: 1.7rem;
+    margin-bottom: 1rem;
+  }
+  .menu-tabs {
+    gap: 0.4rem;
+    padding: 0 2% 0.5rem;
+  }
+  .tab {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
+  }
+  .menu-grid {
+    gap: 0.6rem;
+  }
+  .menu-item {
+    min-height: 270px;
+    padding: 0.6rem;
+    border-radius: 14px;
+  }
+  .item-img {
+    border-radius: 10px;
+    margin-bottom: 0.4rem;
+  }
+  .item-title {
+    font-size: 0.82rem;
+    line-height: 1.15;
+    max-height: 3.8rem;
+    min-height: 2.85rem;
+    margin-bottom: 0.5rem;
+  }
+  .item-weight {
+    font-size: 0.65rem;
+  }
+  .item-price {
+    font-size: 0.88rem;
+  }
+  .add-btn {
+    padding: 0.45rem;
+    font-size: 0.75rem;
+    border-radius: 18px;
+  }
+  
+  .about-section {
+    padding: 50px 3%;
+  }
+  .about-section h2 {
+    font-size: 1.65rem;
+    margin-bottom: 0.25rem;
+  }
+  .about-subtitle {
+    font-size: 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+  .about-content {
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+  .about-features {
+    gap: 0.8rem;
+    max-width: 100%;
+  }
+  .about-feature {
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    gap: 12px;
+  }
+  .about-feature::before {
+    width: 4px;
+  }
+  .about-feature-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 1.15rem;
+    border-radius: 10px;
+  }
+  .about-feature-text {
+    font-size: 0.88rem;
+  }
+  .about-badge {
+    font-size: 0.85rem;
+    padding: 0.7rem 0.9rem;
+    bottom: -12px;
+    right: 8px;
+    border-radius: 14px;
+  }
+  
+  .contacts-section {
+    padding: 50px 3%;
+  }
+  .contacts-section h2 {
+    font-size: 1.65rem;
+    margin-bottom: 0.25rem;
+  }
+  .contacts-subtitle {
+    font-size: 0.88rem;
+    margin-bottom: 1.4rem;
+  }
+  .contacts-grid {
+    gap: 0.9rem;
+    max-width: 100%;
+  }
+  .contact-card {
+    padding: 1.2rem 1rem;
+    border-radius: 18px;
+  }
+  .contact-icon-wrap {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 0.9rem;
+  }
+  .contact-icon-wrap svg {
+    width: 26px;
+    height: 26px;
+  }
+  .contact-label {
+    font-size: 0.75rem;
+  }
+  .contact-value {
+    font-size: 1rem;
+  }
+  .contact-note {
+    font-size: 0.82rem;
+  }
+  .contacts-socials {
+    margin-top: 1.5rem;
+    gap: 0.9rem;
+  }
+  .social-btn {
+    width: 46px;
+    height: 46px;
+  }
+  .social-btn svg {
+    width: 21px;
+    height: 21px;
+  }
+  
+  .map-section {
+    padding: 40px 3% 25px;
+  }
+  .map-section h2 {
+    font-size: 1.7rem;
+    margin-bottom: 1rem;
+  }
+  .map-section iframe {
+    height: 220px;
+  }
+  .footer-image {
+    margin: 50px 0 30px;
+  }
+  .footer-image img {
+    max-width: 280px;
+    border-radius: 16px;
+  }
+  
+  /* КОРЗИНА - средние телефоны */
+  #cart {
+    width: calc(100vw - 24px);
+    max-width: 340px;
+    right: 12px;
+    bottom: 16px;
+    max-height: 58vh;
+    border-radius: 20px;
+  }
+  .cart-header {
+    padding: 0.9rem 1rem;
+  }
+  .cart-header h3 {
+    font-size: 1.05rem;
+  }
+  .close-cart {
+    width: 28px;
+    height: 28px;
+    font-size: 1.2rem;
+  }
+  #cart-items {
+    padding: 0.7rem 0.9rem;
+    max-height: 160px;
+  }
+  .cart-item {
+    gap: 5px;
+    padding: 0.55rem 0;
+  }
+  .cart-item-name {
+    font-size: 0.8rem;
+    line-height: 1.15;
+  }
+  .qty-controls {
+    gap: 3px;
+    padding: 2px 4px;
+    border-radius: 14px;
+  }
+  .qty-controls button {
+    width: 20px;
+    height: 20px;
+    font-size: 0.8rem;
+  }
+  .qty-controls span {
+    min-width: 14px;
+    font-size: 0.78rem;
+  }
+  .cart-item-price {
+    font-size: 0.8rem;
+    min-width: 48px;
+  }
+  .remove-item {
+    width: 20px;
+    height: 20px;
+    font-size: 0.9rem;
+  }
+  .cart-footer {
+    padding: 0.7rem 1rem 0.9rem;
+  }
+  #total {
+    font-size: 1.05rem;
+    margin-bottom: 0.7rem;
+  }
+  #checkout-btn {
+    padding: 0.75rem;
+    font-size: 0.95rem;
+    border-radius: 22px;
+  }
+  
+  #floating-cart-btn {
+    width: 52px;
+    height: 52px;
+    bottom: 16px;
+    right: 16px;
+  }
+  #floating-cart-btn img {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* Малые телефоны (iPhone SE, Galaxy S8 и т.д.) */
+@media (max-width: 375px) {
+  header {
+    padding: 0.6rem 3%;
+  }
+  .logo img {
+    height: 40px;
+  }
+  .hero {
+    padding: 85px 3% 30px;
+    gap: 1rem;
+  }
+  .hero-text h1 {
+    font-size: 2.3rem;
+  }
+.hero-text p {
+    font-size: 0.85rem;
+  }
+  .hero-slider {
+    border-radius: 18px;
+  }
+  .hero-features {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+  .hero-feature {
+    padding: 0.6rem 0.7rem;
+    gap: 6px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+  .hero-feature:nth-child(5) {
+    grid-column: 1 / -1;
+    max-width: 55%;
+    margin: 0 auto;
+  }
+  .hero-feature-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+  .hero-feature-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+  .hero-feature-text {
+    font-size: 0.7rem;
+  }
+  .menu-section {
+    padding: 35px 2.5% 20px;
+  }
+  .menu-section h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .tab {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.7rem;
+  }
+  .menu-grid {
+    gap: 0.5rem;
+  }
+  .menu-item {
+    min-height: 250px;
+    padding: 0.5rem;
+    border-radius: 12px;
+  }
+  .item-img {
+    border-radius: 8px;
+  }
+  .item-title {
+    font-size: 0.78rem;
+    max-height: 3.6rem;
+    min-height: 2.7rem;
+    margin-bottom: 0.4rem;
+  }
+  .item-weight {
+    font-size: 0.6rem;
+  }
+  .item-price {
+    font-size: 0.82rem;
+  }
+  .add-btn {
+    padding: 0.4rem;
+    font-size: 0.7rem;
+    border-radius: 16px;
+  }
+  
+  .about-section {
+    padding: 40px 2.5%;
+  }
+  .about-section h2 {
+    font-size: 1.5rem;
+  }
+  .about-subtitle {
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .about-content {
+    font-size: 0.92rem;
+  }
+  .about-features {
+    gap: 0.7rem;
+  }
+  .about-feature {
+    padding: 0.75rem 0.9rem;
+    gap: 10px;
+    border-radius: 12px;
+  }
+  .about-feature-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.05rem;
+    border-radius: 9px;
+  }
+  .about-feature-text {
+    font-size: 0.82rem;
+  }
+  .about-badge {
+    font-size: 0.78rem;
+    padding: 0.6rem 0.8rem;
+    bottom: -10px;
+    right: 5px;
+  }
+  
+  .contacts-section {
+    padding: 40px 2.5%;
+  }
+  .contacts-section h2 {
+    font-size: 1.5rem;
+  }
+  .contacts-subtitle {
+    font-size: 0.82rem;
+    margin-bottom: 1.2rem;
+  }
+  .contacts-grid {
+    gap: 0.8rem;
+  }
+  .contact-card {
+    padding: 1rem 0.9rem;
+    border-radius: 16px;
+  }
+  .contact-icon-wrap {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 0.8rem;
+  }
+  .contact-icon-wrap svg {
+    width: 24px;
+    height: 24px;
+  }
+  .contact-label {
+    font-size: 0.7rem;
+  }
+  .contact-value {
+    font-size: 0.92rem;
+  }
+  .contact-note {
+    font-size: 0.78rem;
+  }
+  .contacts-socials {
+    gap: 0.8rem;
+  }
+  .social-btn {
+    width: 42px;
+    height: 42px;
+  }
+  .social-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+  
+  .map-section {
+    padding: 35px 2.5% 20px;
+  }
+  .map-section h2 {
+    font-size: 1.5rem;
+  }
+  .map-section iframe {
+    height: 190px;
+  }
+  .footer-image img {
+    max-width: 240px;
+    border-radius: 14px;
+  }
+  
+  #cart {
+    width: calc(100vw - 20px);
+    max-width: 320px;
+    right: 10px;
+    bottom: 14px;
+    max-height: 55vh;
+    border-radius: 18px;
+  }
+  .cart-header {
+    padding: 0.8rem 0.9rem;
+  }
+  .cart-header h3 {
+    font-size: 1rem;
+  }
+  .close-cart {
+    width: 26px;
+    height: 26px;
+    font-size: 1.1rem;
+  }
+  #cart-items {
+    padding: 0.6rem 0.8rem;
+    max-height: 140px;
+  }
+  .cart-item {
+    gap: 4px;
+    padding: 0.5rem 0;
+  }
+  .cart-item-name {
+    font-size: 0.75rem;
+  }
+  .qty-controls {
+    gap: 2px;
+    padding: 2px 3px;
+  }
+  .qty-controls button {
+    width: 18px;
+    height: 18px;
+    font-size: 0.75rem;
+  }
+  .qty-controls span {
+    min-width: 12px;
+    font-size: 0.72rem;
+  }
+  .cart-item-price {
+    font-size: 0.75rem;
+    min-width: 44px;
+  }
+  .remove-item {
+    width: 18px;
+    height: 18px;
+    font-size: 0.85rem;
+  }
+  .cart-footer {
+    padding: 0.6rem 0.9rem 0.8rem;
+  }
+  #total {
+    font-size: 0.98rem;
+    margin-bottom: 0.6rem;
+  }
+  #checkout-btn {
+    padding: 0.65rem;
+    font-size: 0.88rem;
+  }
+  
+  #floating-cart-btn {
+    width: 48px;
+    height: 48px;
+    bottom: 14px;
+    right: 14px;
+  }
+  #floating-cart-btn img {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Очень малые телефоны (320px и меньше) */
+@media (max-width: 360px) {
+  .hero-text h1 {
+    font-size: 2rem;
+  }
+  .hero-text p {
+    font-size: 0.82rem;
+  }
+  .menu-section h2 {
+    font-size: 1.4rem;
+  }
+  .tab {
+    padding: 0.28rem 0.5rem;
+    font-size: 0.65rem;
+  }
+  .menu-item {
+    min-height: 235px;
+    padding: 0.45rem;
+  }
+  .item-title {
+    font-size: 0.72rem;
+  }
+  .item-weight {
+    font-size: 0.55rem;
+  }
+  .item-price {
+    font-size: 0.78rem;
+  }
+  .add-btn {
+    padding: 0.35rem;
+    font-size: 0.65rem;
+  }
+  
+  .about-section h2 {
+    font-size: 1.35rem;
+  }
+  .about-content {
+    font-size: 0.88rem;
+  }
+  .about-feature {
+    padding: 0.7rem 0.8rem;
+  }
+  .about-feature-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 0.95rem;
+  }
+  .about-feature-text {
+    font-size: 0.78rem;
+  }
+  
+  .contacts-section h2 {
+    font-size: 1.35rem;
+  }
+  .contact-card {
+    padding: 0.9rem 0.8rem;
+  }
+  .contact-icon-wrap {
+    width: 44px;
+    height: 44px;
+  }
+  .contact-value {
+    font-size: 0.88rem;
+  }
+  
+  #cart {
+    max-height: 52vh;
+  }
+  #cart-items {
+    max-height: 120px;
+  }
+  .cart-item-name {
+    font-size: 0.7rem;
+  }
+  .cart-item-price {
+    font-size: 0.7rem;
+    min-width: 40px;
+  }
+  #total {
+    font-size: 0.92rem;
+  }
+  #checkout-btn {
+    padding: 0.6rem;
+    font-size: 0.82rem;
+  }
+}
+</style>
+</head>
+<body>
+<div id="loader">
+  <video autoplay muted playsinline class="loader-video">
+    <source src="assets/loader.mp4" type="video/mp4">
+    Ваш браузер не поддерживает видео
+  </video>
+</div>
+
+<div class="content">
+  <header>
+    <div class="logo" onclick="scrollToTop()">
+      <img src="assets/logo-bm.png" alt="BM Logo">
+    </div>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+      <span></span><span></span><span></span>
+    </button>
+<nav>
+      <a href="#hero" class="active">Главная</a>
+      <a href="#menu">Меню</a>
+      <a href="#hero">О нас</a>
+      <a href="#contacts">Связаться</a>
+    </nav>
+  </header>
+
+  <!-- Бургер-меню (сайдрейвер) -->
+  <div id="mobile-sidebar">
+    <div class="sidebar-logo">
+      <span class="sidebar-logo-text">Beermarket</span>
+    </div>
+    <div class="sidebar-links">
+      <a href="#hero" onclick="closeMobileMenu();">О НАС</a>
+      <a href="#menu" onclick="closeMobileMenu();">МЕНЮ</a>
+      <a href="#contacts" onclick="closeMobileMenu();">СВЯЗАТЬСЯ</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-phone" style="margin-bottom: 1rem; font-size: 1rem;">
+        <a href="tel:+79151087304" style="color: var(--black); text-decoration: none;">+7 (915) 108-73-04</a>
+      </div>
+      <div class="sidebar-footer-contacts">
+        <a href="https://t.me/+79151087304" title="Telegram" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        </a>
+        <a href="tel:+79151087304" title="Телефон">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </a>
+        <a href="mailto:market.beer@bk.ru" title="Email">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+  <!-- /Бургер-меню -->
+
+  <section class="hero" id="hero">
+    <div class="hero-slider">
+      <div class="slides" id="slides"></div>
+      <div class="slider-indicators"></div>
+    </div>
+    <div class="hero-text">
+      <h1>BEER MARKET</h1>
+      <p>Beermarket — уютный паб, где тридцать разливных кранов открывают путь в мир крафтового разнообразия и изысканного импортного азотного пива. Каждый бокал дополняет вкусная европейская кухня и богатая подборка закусок.</p>
+      <div class="hero-features">
+        <div class="hero-feature">
+          <div class="hero-feature-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 3h13v2h3a1 1 0 0 1 1 1v7a4 4 0 0 1-4 4h-1.5A5 5 0 0 1 11 21H6a5 5 0 0 1-5-5V6a3 3 0 0 1 3-3zm13 8V7h2v4a2 2 0 0 0 2-2V7h-2V5h-2v6zM6 5a1 1 0 0 0-1 1v10a3 3 0 0 0 3 3h3a3 3 0 0 0 3-3V5H6zm2 3h2v6H8V8zm4 0h2v6h-2V8z"/>
+            </svg>
+          </div>
+          <div class="hero-feature-text">Крафтовое пиво со всего мира</div>
+        </div>
+        <div class="hero-feature">
+          <div class="hero-feature-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M21 15a1 1 0 0 1 1 1v1a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-1a1 1 0 0 1 1-1h18zM5 4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4zm0 6h14a1 1 0 0 1 .993.883L20 11v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1z"/>
+            </svg>
+          </div>
+          <div class="hero-feature-text">Европейская кухня</div>
+        </div>
+        <div class="hero-feature">
+          <div class="hero-feature-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17 3a1 1 0 0 1 1 1v7.5a5.5 5.5 0 0 1-4.5 5.41V19h3a1 1 0 1 1 0 2H7a1 1 0 1 1 0-2h3v-2.09A5.5 5.5 0 0 1 5.5 11.5V4a1 1 0 0 1 1-1h10.5zm-1 2H7.5v6.5a3.5 3.5 0 0 0 7 0V5h1.5z"/>
+            </svg>
+          </div>
+          <div class="hero-feature-text">30+ кранов</div>
+        </div>
+        <div class="hero-feature">
+          <div class="hero-feature-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6zM8 19a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+            </svg>
+          </div>
+          <div class="hero-feature-text">Приятная музыка</div>
+        </div>
+        <div class="hero-feature">
+          <div class="hero-feature-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          <div class="hero-feature-text">Тёплая атмосфера</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <section class="menu-section" id="menu">
+    <h2>Меню</h2>
+    <div class="menu-tabs">
+      <div class="tab active" data-cat="appetizers">ЗАКУСКИ</div>
+      <div class="tab" data-cat="snacks">СНЕКИ</div>
+      <div class="tab" data-cat="pizza">ПИЦЦА</div>
+      <div class="tab" data-cat="meat">МЯСО</div>
+      <div class="tab" data-cat="burgers">БУРГЕРЫ</div>
+      <div class="tab" data-cat="chicken">КУРИЦА</div>
+      <div class="tab" data-cat="fish">РЫБА</div>
+      <div class="tab" data-cat="sauces">СОУСЫ</div>
+    </div>
+    <div class="menu-grid" id="menu-items"></div>
+  </section>
+  
+
+  
+  <section class="contacts-section" id="contacts">
+    <h2>Связаться</h2>
+    <div class="contacts-subtitle">Мы всегда рады вас видеть</div>
+    <div class="contacts-grid">
+      <div class="contact-card">
+        <div class="contact-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+        </div>
+        <div class="contact-label">Телефон</div>
+        <div class="contact-value">+7 (915) 108-73-04</div>
+        <div class="contact-note">Ежедневно с 12:00 до 00:00</div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+        </div>
+        <div class="contact-label">Email</div>
+        <div class="contact-value">market.beer@bk.ru</div>
+        <div class="contact-note">Ответим в течение часа</div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <div class="contact-label">Адрес</div>
+        <div class="contact-value">ул. Остоженка, 30с1</div>
+        <div class="contact-note">Москва, Хамовники</div>
+      </div>
+    </div>
+    <div class="contacts-socials">
+      <a href="https://t.me/+79151087304" class="social-btn" title="Telegram" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      </a>
+      <a href="tel:+79151087304" class="social-btn" title="Телефон">
+        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </a>
+<a href="mailto:market.beer@bk.ru" class="social-btn" title="Email">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+      </a>
+    </div>
+  </section>
+  
+
+  
+  <div class="footer-image">
+    <img src="assets/footer-image.png" alt="BEER MARKET">
+  </div>
+
+  
+  <div id="cart">
+    <div class="cart-header">
+      <h3>Корзина</h3>
+      <button class="close-cart" onclick="toggleCart(false)">×</button>
+    </div>
+    <div id="cart-items"></div>
+    <div class="cart-footer">
+      <div id="total">0 ₽</div>
+      <button id="checkout-btn" onclick="scrollToContacts()">Оформить заказ</button>
+    </div>
+  </div>
+  
+  <div id="floating-cart-btn" onclick="toggleCart()">
+    <img src="assets/icons/cart.png" alt="Cart">
+  </div>
+</div>
+
+<script>
+const heroImages = ['assets/hero/slide-0.jpg', 'assets/hero/slide-1.jpg', 'assets/slide-2.jpg', 'assets/hero/slide-3.jpg'];
+let currentSlide = 0;
+let cart = [];
+let startX, endX;
+let isDragging = false;
+
+// --- ИСПРАВЛЕННЫЙ ��ОАДЕР ---
+// Контент виден сразу (но под лоадером), лоадер плавно исчезает
+document.addEventListener('DOMContentLoaded', () => {
+  // Инициализируем слайдер и меню сразу
+  renderSlider();
+  renderMenu('appetizers');
+  
+  // Через 1 секунду плавно скрываем лоадер
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    loader.classList.add('hidden');
+    
+    // После завершения анимации убираем лоадер из потока
+    setTimeout(() => {
+      loader.style.display = 'none';
+    }, 600);
+  }, 1000);
+});
+
+// Обработчики для свайпа
+const heroSlider = document.querySelector('.hero-slider');
+if (heroSlider) {
+  heroSlider.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+    isDragging = true;
+  }, false);
+  heroSlider.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    endX = e.touches[0].clientX;
+  }, false);
+  heroSlider.addEventListener('touchend', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    const diff = startX - endX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) {
+        changeSlide(1);
+      } else {
+        changeSlide(-1);
+      }
+    }
+  });
+}
+
+function renderSlider() {
+  const slidesContainer = document.getElementById('slides');
+  slidesContainer.innerHTML = '';
+  heroImages.forEach((src, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'slide';
+    slide.innerHTML = `<img src="${src}" alt="Slide ${i}" onerror="this.src='assets/hero/slide-2.jpg'">`;
+    slidesContainer.appendChild(slide);
+  });
+  updateSlider();
+  updateIndicators();
+}
+
+function updateSlider() {
+  document.querySelector('.slides').style.transform = `translateX(-${currentSlide * 100}%)`;
+}
+
+function updateIndicators() {
+  const indicatorsContainer = document.querySelector('.slider-indicators');
+  indicatorsContainer.innerHTML = '';
+  for (let i = 0; i < heroImages.length; i++) {
+    const indicator = document.createElement('div');
+    indicator.className = 'slider-indicator';
+    if (i === currentSlide) {
+      indicator.classList.add('active');
+    }
+    indicator.addEventListener('click', () => {
+      changeSlide(i - currentSlide);
+    });
+    indicatorsContainer.appendChild(indicator);
+  }
+}
+
+function changeSlide(direction) {
+  currentSlide = (currentSlide + direction + heroImages.length) % heroImages.length;
+  updateSlider();
+  updateIndicators();
+}
+
+// --- УПРАВЛЕНИЕ БУРГЕР МЕНЮ ---
+function toggleMobileMenu() {
+  const sidebar = document.getElementById('mobile-sidebar');
+  const isOpen = sidebar.classList.contains('active');
+  if (isOpen) {
+    closeMobileMenu();
+  } else {
+    sidebar.classList.add('active');
+    document.body.classList.add('menu-open');
+    document.getElementById('floating-cart-btn').classList.add('hidden');
+    document.getElementById('cart').classList.remove('open');
+  }
+}
+
+function closeMobileMenu() {
+  const sidebar = document.getElementById('mobile-sidebar');
+  sidebar.classList.remove('active');
+  document.body.classList.remove('menu-open');
+  setTimeout(() => {
+    document.getElementById('floating-cart-btn').classList.remove('hidden');
+  }, 300);
+}
+
+// Закрытие меню при клике вне его области
+document.addEventListener('click', (e) => {
+  const sidebar = document.getElementById('mobile-sidebar');
+  const menuBtn = document.querySelector('.mobile-menu-btn');
+  if (sidebar.classList.contains('active') && !sidebar.contains(e.target) && !menuBtn.contains(e.target)) {
+    closeMobileMenu();
+  }
+});
+
+// Закрытие меню при нажатии Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('mobile-sidebar').classList.contains('active')) {
+    closeMobileMenu();
+  }
+});
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function scrollToContacts() {
+  const headerHeight = document.querySelector('header').offsetHeight;
+  const contacts = document.getElementById('contacts');
+  const y = contacts.getBoundingClientRect().top + window.pageYOffset - headerHeight - 20;
+  window.scrollTo({ top: y, behavior: 'smooth' });
+  toggleCart(false);
+}
+
+let globalId = 1;
+const menuData = [
+  // ЗАКУСКИ
+  {cat: "appetizers", name: "Сырные палочки с вишнево-брусничным соусом", weight: "160г", price: 390},
+  {cat: "appetizers", name: "Овощные палочки с соусом блю-чис", weight: "150г", price: 300},
+  {cat: "appetizers", name: "Батат с трюфельным пармезаном", weight: "160г", price: 320},
+  {cat: "appetizers", name: "Гренки с соусом тар-тар", weight: "150г", price: 240},
+  {cat: "appetizers", name: "Картофельные дольки", weight: "130г", price: 200},
+  {cat: "appetizers", name: "Хашбраун", weight: "90г", price: 210},
+  {cat: "appetizers", name: "Луковые кольца", weight: "120г", price: 270},
+  {cat: "appetizers", name: "Картофель фри", weight: "150г", price: 200},
+  {cat: "appetizers", name: "Острые огурчики", weight: "150г", price: 300},
+  {cat: "appetizers", name: "Хрустящий камамбер с ежевичным соусом", weight: "150г", price: 440},
+  // СНЕКИ
+  {cat: "snacks", name: "Коса копченая", weight: "100г", price: 330},
+  {cat: "snacks", name: "Коса белая", weight: "100г", price: 300},
+  {cat: "snacks", name: "Сухарики тайский перец", weight: "100г", price: 150},
+  {cat: "snacks", name: "Сухарики с томатом и зеленью", weight: "100г", price: 150},
+  {cat: "snacks", name: "Сыр жареный чечел", weight: "50г", price: 150},
+  {cat: "snacks", name: "Палочки кижуча", weight: "100г", price: 360},
+  {cat: "snacks", name: "Фисташки соленые", weight: "100г", price: 340},
+  {cat: "snacks", name: "Мини фуэты халапеньо", weight: "80г", price: 300},
+  {cat: "snacks", name: "Мини фуэты медведь", weight: "80г", price: 300},
+  {cat: "snacks", name: "Мини фуэты марал", weight: "80г", price: 300},
+  // ПИЦЦА
+  {cat: "pizza", name: "Пицца пепперони", weight: "400г", price: 760},
+  {cat: "pizza", name: "Пицца с грушей и горгонзолой", weight: "400г", price: 740},
+  {cat: "pizza", name: "Пицца с ветчиной и трюфельными грибами", weight: "400г", price: 780},
+  {cat: "pizza", name: "Пицца четыре сыра", weight: "400г", price: 800},
+  // МЯСО
+  {cat: "meat", name: "Свинные рёбрышки BBQ", weight: "300г", price: 750},
+  {cat: "meat", name: "Свинные рёбрышки HOT", weight: "300г", price: 750},
+  {cat: "meat", name: "Колбаски на гриле", weight: "300г", price: 700},
+  {cat: "meat", name: "Чикагский хот-дог", weight: "200г", price: 420},
+  {cat: "meat", name: "Стейк мясника", weight: "3А 100г", price: 600},
+  {cat: "meat", name: "Стейк стриплойн", weight: "3А 100г", price: 800},
+  {cat: "meat", name: "Язык говяжий на гриле", weight: "3А 100г", price: 650},
+  // БУРГЕРЫ
+  {cat: "burgers", name: "Стейк бургер", weight: "350г", price: 850},
+  {cat: "burgers", name: "Бургер «RE в BM»", weight: "380г", price: 740},
+  {cat: "burgers", name: "Бургер с котлетой из мраморной говядины", weight: "300г", price: 620},
+  {cat: "burgers", name: "Фиш бургер", weight: "290г", price: 595},
+  // КУРИЦА
+  {cat: "chicken", name: "Крылья BBQ", weight: "300г", price: 480},
+  {cat: "chicken", name: "Крылья острые", weight: "300г", price: 480},
+  {cat: "chicken", name: "На��гетсы куриные", weight: "6 шт", price: 200},
+  {cat: "chicken", name: "Шашлычок куриный", weight: "175г", price: 490},
+  {cat: "chicken", name: "Бульон куриный", weight: "380г", price: 450},
+  {cat: "chicken", name: "Цыпленок на гриле", weight: "300г", price: 740},
+  {cat: "chicken", name: "Шницель с картоф��льными дольками", weight: "360г", price: 690},
+  // РЫБА
+  {cat: "fish", name: "Нежное филе слабосоленой сёмги", weight: "150г", price: 680},
+  {cat: "fish", name: "Сагудай", weight: "70г", price: 700},
+  {cat: "fish", name: "Кольца кальмара", weight: "150г", price: 370},
+  {cat: "fish", name: "Фиш энд чипс", weight: "300г", price: 720},
+  {cat: "fish", name: "Хрустящие креветки", weight: "150г", price: 600},
+  {cat: "fish", name: "Креветки отварные", weight: "200г", price: 700},
+  // СОУСЫ
+  {cat: "sauces", name: "Вишнево-брусничный", weight: "30г", price: 90},
+  {cat: "sauces", name: "Медово-горчичный", weight: "30г", price: 90},
+  {cat: "sauces", name: "Сладкий чили", weight: "30г", price: 90},
+  {cat: "sauces", name: "Чесночный", weight: "30г", price: 90},
+  {cat: "sauces", name: "Тар-тар", weight: "30г", price: 90},
+  {cat: "sauces", name: "Сметанно-трюфельный", weight: "30г", price: 90},
+  {cat: "sauces", name: "Кетчуп", weight: "30г", price: 90},
+  {cat: "sauces", name: "Чипотле", weight: "30g", price: 90},
+  {cat: "sauces", name: "Барбекю", weight: "30г", price: 90},
+  {cat: "sauces", name: "Блю-чис", weight: "30г", price: 90},
+  {cat: "sauces", name: "Сырный", weight: "30г", price: 90}
+].map(item => ({ ...item, id: globalId++ }));
+
+function renderMenu(cat) {
+  const container = document.getElementById('menu-items');
+  container.innerHTML = '';
+  const items = menuData.filter(i => i.cat === cat);
+  items.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'menu-item';
+    div.style.transitionDelay = `${i * 0.08}s`;
+    div.innerHTML = `
+      <div class="item-img" style="background-image: url('assets/dishes/dish-${item.id}.jpg')"></div>
+      <div class="item-title">${item.name}</div>
+      <div class="item-info">
+        <div class="item-weight">${item.weight}</div>
+        <div class="item-price">${item.price} ₽</div>
+      </div>
+      <button class="add-btn" onclick="addToCart('${item.name.replace(/'/g, "\\'")}', ${item.price})">+ В корзину</button>
+    `;
+    container.appendChild(div);
+    setTimeout(() => div.classList.add('visible'), 50);
+  });
+}
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    t.classList.add('active');
+    renderMenu(t.dataset.cat);
+  });
+});
+
+function addToCart(name, price) {
+  const item = cart.find(i => i.name === name);
+  if (item) {
+    item.qty++;
+  } else {
+    cart.push({name, price, qty: 1});
+  }
+  updateCart();
+  toggleCart(true);
+}
+
+function decreaseQty(name) {
+  const item = cart.find(i => i.name === name);
+  if (item && item.qty > 1) {
+    item.qty--;
+  } else {
+    removeFromCart(name);
+  }
+  updateCart();
+}
+
+function increaseQty(name) {
+  const item = cart.find(i => i.name === name);
+  if (item) {
+    item.qty++;
+  }
+  updateCart();
+}
+
+function removeFromCart(name) {
+  cart = cart.filter(i => i.name !== name);
+  updateCart();
+  if (cart.length === 0) {
+    toggleCart(false);
+  }
+}
+
+function updateCart() {
+  const items = document.getElementById('cart-items');
+  const total = document.getElementById('total');
+  items.innerHTML = '';
+  let sum = 0;
+  if (cart.length === 0) {
+    items.innerHTML = '<div class="cart-empty">Корзина пуста, добавьте позиции из меню</div>';
+  } else {
+    cart.forEach(i => {
+      sum += i.price * i.qty;
+      const div = document.createElement('div');
+      div.className = 'cart-item';
+      div.innerHTML = `
+        <span class="cart-item-name">${i.name}</span>
+        <div class="qty-controls">
+          ${i.qty > 1 ? `<button onclick="decreaseQty('${i.name.replace(/'/g, "\\'")}')">−</button>` : ''}
+          <span>${i.qty}</span>
+          <button onclick="increaseQty('${i.name.replace(/'/g, "\\'")}')">+</button>
+        </div>
+        <span class="cart-item-price">${i.price * i.qty} ₽</span>
+        <button class="remove-item" onclick="removeFromCart('${i.name.replace(/'/g, "\\'")}')">×</button>
+      `;
+      items.appendChild(div);
+    });
+  }
+  total.textContent = sum + ' ₽';
+}
+
+function toggleCart(show) {
+  const cartEl = document.getElementById('cart');
+  const btn = document.getElementById('floating-cart-btn');
+  if (show === true || (show === undefined && !cartEl.classList.contains('open'))) {
+    cartEl.classList.add('open');
+    btn.classList.add('hidden');
+  } else {
+    cartEl.classList.remove('open');
+    setTimeout(() => {
+      if (!cartEl.classList.contains('open')) {
+        btn.classList.remove('hidden');
+      }
+    }, 300);
+  }
+}
+
+document.querySelectorAll('#mobile-sidebar .sidebar-links a').forEach(a => {
+  a.addEventListener('click', e => {
+    const href = a.getAttribute('href');
+    if (href && href !== '#') {
+      e.preventDefault();
+      const id = href.slice(1);
+      closeMobileMenu();
+      setTimeout(() => {
+        const headerHeight = document.querySelector('header').offsetHeight;
+        const target = document.getElementById(id);
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 10;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      }, 400);
+    }
+  });
+});
+
+// Автослайд
+setInterval(() => {
+  changeSlide(1);
+}, 5000);
+</script>
+</body>
+</html>
